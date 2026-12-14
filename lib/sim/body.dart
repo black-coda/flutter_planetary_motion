@@ -46,6 +46,9 @@ final class BodyState {
   /// state to an isolate.
   BodyState copy() => BodyState(position, velocity);
 
+  BodyState copyState(BodyState? newState) =>
+      BodyState(newState?.position ?? position, newState?.velocity ?? velocity);
+
   @override
   String toString() => 'BodyState(position: $position, velocity: $velocity)';
 }
