@@ -40,6 +40,12 @@ double solveKepler(double meanAnomaly, double eccentricity) {
   const tolerance = 1e-12;
   const maxIterations = 50;
 
+  /// Newton-Raphson method is used
+  /// 
+  /// f(E)  = E - e sin E - M
+  /// f'(E) = 1 - e cos E
+  /// E_new = E - f(E) / f'(E)
+  /// 
   for (var i = 0; i < maxIterations; i++) {
     final f = eccentric - eccentricity * math.sin(eccentric) - mean;
     final step = f / (1 - eccentricity * math.cos(eccentric));

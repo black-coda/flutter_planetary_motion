@@ -29,6 +29,7 @@ final class Body {
 }
 
 /// Position and velocity of one body at a single instant.
+/// This is analogous to Orbital state vectors [https://en.wikipedia.org/wiki/Orbital_state_vectors]
 ///
 /// The fields are mutable because `Propagator.advance` updates a
 /// [SystemState] in place. The [Vec3d] values themselves are immutable:
