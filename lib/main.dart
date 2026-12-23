@@ -1,8 +1,12 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:planetary_motion/render/solar_scene.dart';
 
 void main() {
-  runApp(const PlanetaryMotionApp());
+  // The provider container owns the simulation controller for the app's
+  // lifetime; the UI and the scene both read it from here (architecture.md
+  // section 4).
+  runApp(const ProviderScope(child: PlanetaryMotionApp()));
 }
 
 class PlanetaryMotionApp extends StatelessWidget {
@@ -17,7 +21,7 @@ class PlanetaryMotionApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
       // Space is black, and the scene view is transparent while it loads.
-      home: const ColoredBox(
+      home: ColoredBox(
         color: Colors.black,
         child: SolarSceneView(),
       ),

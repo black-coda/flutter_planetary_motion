@@ -49,6 +49,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.2"
+  brotli_fast:
+    dependency: transitive
+    description:
+      name: brotli_fast
+      sha256: "1acc8f2170c4582bd7dc475f2ff5a19971866915e26e5bb2f1318833897dd8fc"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
   characters:
     dependency: transitive
     description:
@@ -169,6 +177,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "7.0.1"
+  fixnum:
+    dependency: transitive
+    description:
+      name: fixnum
+      sha256: b6dc7065e46c974bc7c5f143080a6764ec7a4be6da1285ececdc37be96de53be
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.1.1"
   flat_buffers:
     dependency: transitive
     description:
@@ -208,16 +224,29 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
+  flutter_riverpod:
+    dependency: "direct main"
+    description:
+      name: flutter_riverpod
+      sha256: "2ae1a93a868ae5f2d5358f521a4bfae0da7a3bfe77a60515ab5c28953b50557f"
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.5.0"
   flutter_scene:
     dependency: "direct main"
     description:
       name: flutter_scene
-      sha256: "12637c038aa46e10fcf4ff4b0d80f6b2f8ed98b25a74bbb6658bd646543b8609"
+      sha256: "193e49cd4e1b0c253813f52cf0f26e017c8a5b68b2f9b3c11dc6c3b92266010e"
       url: "https://pub.dev"
     source: hosted
-    version: "0.24.6"
+    version: "0.25.1"
   flutter_test:
     dependency: "direct dev"
+    description: flutter
+    source: sdk
+    version: "0.0.0"
+  flutter_web_plugins:
+    dependency: transitive
     description: flutter
     source: sdk
     version: "0.0.0"
@@ -429,14 +458,46 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.1"
+  riverpod:
+    dependency: transitive
+    description:
+      name: riverpod
+      sha256: "24cbce92e87088cae0dd06caac3876c0b3abfd084901e7a93a3254d6daf4937d"
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.5.0"
   scene:
     dependency: transitive
     description:
       name: scene
-      sha256: "0a3758a7923701054886117b4a338928cc84ce71a638b4fe1a2fc52671052d27"
+      sha256: d32dcaf08e6f37043cf18176a139fe8f19c02fe288747d04caaf5e1ba43acf74
       url: "https://pub.dev"
     source: hosted
-    version: "0.4.2"
+    version: "0.5.0"
+  scene3d:
+    dependency: transitive
+    description:
+      name: scene3d
+      sha256: "358a720aad3960eabe18959f3185249ab458078c68b737e1f686c12c1ede4fb8"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.25.0"
+  scene_core:
+    dependency: transitive
+    description:
+      name: scene_core
+      sha256: "87c2e93cd1c5ec522740299d813172992e2d3c7c350bc0e8313e429be7583b4a"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.25.0"
+  scene_text:
+    dependency: transitive
+    description:
+      name: scene_text
+      sha256: "78e1b5233c3a2621c4b2bf945d303f10cd13ee359733b6a6744251d46ad650e5"
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.1.0"
   shelf:
     dependency: transitive
     description:
@@ -506,6 +567,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.12.2"
+  state_notifier:
+    dependency: transitive
+    description:
+      name: state_notifier
+      sha256: b8677376aa54f2d7c58280d5a007f9e8774f1968d1fb1c096adcb4792fba29bb
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
   stream_channel:
     dependency: transitive
     description:
@@ -562,6 +631,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.0"
+  uuid:
+    dependency: transitive
+    description:
+      name: uuid
+      sha256: "83dbef912bd344d484f1fabbde8e38e83c81b1a78d77f15d22017325e12ba013"
+      url: "https://pub.dev"
+    source: hosted
+    version: "4.7.0"
   vector_math:
     dependency: "direct main"
     description:
@@ -636,4 +713,4 @@ packages:
     version: "2.2.4"
 sdks:
   dart: ">=3.14.2 <4.0.0"
-  flutter: ">=3.47.0"
+  flutter: ">=3.47.6"

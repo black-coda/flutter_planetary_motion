@@ -28,20 +28,20 @@ Build a Flutter app that shows orbits in 3D with `flutter_scene`.
 | Two-body method | Solve Kepler's equation | It gives the position at any time with no drift. |
 | N-body method | Velocity Verlet with a fixed step | It is simple and keeps energy bounded. |
 | Precision | `double` for physics | `vector_math` `Vector3` uses 32-bit floats. Use it only for drawing. |
-| State management | `ChangeNotifier` | The app is small. |
+| State management | Riverpod (`flutter_riverpod`) | The controls must rebuild without rebuilding the scene, and the frame loop must read the clock without subscribing to it. |
 
 ## 3. flutter_scene notes
 
 Requirements:
 
-- Flutter 3.47.1 or newer. Desktop release builds need 3.47.1.
+- Flutter 3.47.6 or newer. Desktop release builds need 3.47.6.
 - Flutter GPU turned on for each native platform. Web needs no setting.
 
 Setup:
 
 ```yaml
 dependencies:
-  flutter_scene: 0.24.6   # no caret
+  flutter_scene: 0.25.1   # no caret
   vector_math: ^2.1.4
 ```
 
@@ -55,10 +55,6 @@ dependencies:
 During development you can also run `flutter run --enable-flutter-gpu`.
 
 Run `dart run flutter_scene:init` only when you add textures or models.
-
-### Version warning
-
-The next release (0.25.0, in the repository but not tagged on 2026-12-13) changes world space from left-handed to right-handed. Code written for 0.24 then shows as a mirror image. This plan targets 0.24.6. All coordinate conversion lives in one file, so the upgrade changes one function.
 
 ## 4. Layers
 
@@ -77,6 +73,13 @@ Rules:
 1. `sim/` imports no Flutter and no `flutter_scene`.
 2. `render/` reads simulation state. It never changes it.
 3. UI talks to the controller only.
+
+State lives in two Riverpod providers, both declared in `controller/simulation_controller.dart`:
+
+- `simulationControllerProvider` — the `SimulationController`, created once by the container. Widgets and the scene `ref.read` it; nobody constructs one directly.
+- `playbackProvider` — `PlaybackState` (play/pause and days per second). Controls `ref.watch` it to rebuild; the frame loop `ref.read`s it so moving a slider never rebuilds the scene.
+
+`SystemState` is deliberately not a provider. It is mutated in place every frame by `tick`, and a provider there would rebuild the tree sixty times a second.
 
 ### Folder layout
 
@@ -109,6 +112,7 @@ lib/
     body_panel.dart
 assets/
   data/planets_j2000.json
+  glb/                     # body models: assets/glb/<Body.id>.glb
 test/
   sim/
 ```
@@ -141,14 +145,14 @@ The Earth + Moon row is the sum of 398600.435507 and 4902.800118.
 
 Physics frame: J2000 ecliptic, right-handed, +z to ecliptic north.
 
-Scene frame (0.24.6): left-handed, +y up.
+Scene frame (0.25.1): right-handed, +x right, +y up, +z toward the viewer, -z forward.
 
 ```dart
 // render/scene_mapping.dart
-Vector3 toScene(Vec3d p) => Vector3(p.x, p.z, p.y) * unitsPerAu;
+Vector3 toScene(Vec3d p) => Vector3(p.x, p.z, -p.y) * unitsPerAu;
 ```
 
-The swap of y and z changes the handedness. Orbits then look counterclockwise from above, as they should. Check this on screen in milestone 2.
+Swapping y and z alone gives determinant -1 and mirrors the scene in this right-handed world. Negating y as well gives determinant +1, a proper rotation. Orbits then look counterclockwise from above, as they should. Check this on screen in milestone 2.
 
 ## 6. Core types
 
@@ -338,11 +342,17 @@ Show phase 2 and phase 3 positions together. Show the distance between them for 
 ```
 Scene
 ├── camera node (CameraComponent + OrbitCameraController)
-├── sun node (SphereGeometry, UnlitMaterial, PointLightComponent)
-├── planet nodes (SphereGeometry, PhysicallyBasedMaterial)
+├── body node (wrapper: the transform the frame loop moves)
+│   └── assets/glb/<Body.id>.glb, or a sphere when there is none
 ├── orbit lines (PolylineGeometry)
 └── trails (TrailComponent)
 ```
+
+A body is drawn from the model in `assets/glb/<Body.id>.glb` when the app ships one — `sun.glb` and `earth.glb` today — and from a `SphereGeometry` otherwise, so a body whose model has not been authored yet still appears. `render/body_node.dart` holds the map of bodies that have a model, and warns to the console when a listed model then fails to load.
+
+The model arrives at its authored size, so it is scaled to `visualRadius` (section 10.3) and centred on a wrapper node's origin. Both the scale and the centring offset go on the wrapper, never onto the model, so the model's own transform — the Sun's 1000x and its quarter turn — stays as authored; the wrapper is the node the frame loop moves each frame. The Sun still carries the scene's `PointLightComponent`, and a model supplies its own material, so a modelled Sun glows from its emissive texture and a modelled planet is lit by that light.
+
+A camera aims along its node's local -Z with local +Y up; `Node.forward` and directional, spot and rect area lights aim along local -Z too. The default camera sits at (0, 0, 5), and `OrbitCameraController` uses azimuth 0 on the +Z side, where world +X is on the right of the screen.
 
 ### 10.2 Frame loop
 
@@ -350,13 +360,14 @@ Scene
 SceneView(
   scene,
   onTick: (elapsed, deltaSeconds) {
-    controller.tick(deltaSeconds);      // advance physics
-    solarScene.sync(controller.state);  // copy positions to nodes
+    // ref.read, not ref.watch: a control change rebuilds the controls only.
+    controller.tick(deltaSeconds, ref.read(playbackProvider));  // advance physics
+    solarScene.sync(controller.state);                          // copy positions to nodes
   },
 )
 ```
 
-`tick` computes `dtDays = min(deltaSeconds, 0.1) * daysPerSecond`. The limit stops a large jump after the app was paused.
+`tick` computes `dtDays = min(deltaSeconds, 0.1) * playback.daysPerSecond`. The limit stops a large jump after the app was paused. It returns immediately when `playback.playing` is false.
 
 Wrap `SceneView` in `CameraControls(controller: ...)` for drag, pinch and scroll.
 
@@ -381,7 +392,7 @@ Add a "log distance" view later if the inner planets look too crowded.
 
 Orbit line (Kepler modes): sample 256 points at equal steps of `E`, and repeat the first point at the end. Build it once. Rebuild it only when the elements change.
 
-`PolylineGeometry` faces the camera only when you call `updateForCamera(camera, viewSize)`. Call it each frame. Get the camera from `cameraComponent.toCamera()`.
+`PolylineGeometry` faces the rendering camera by itself; do not call `updateForCamera(camera, viewSize)`, which is deprecated and does nothing. Get a `Camera` from `cameraComponent.toCamera()` when you need one.
 
 Trail (N-body mode): `TrailComponent` follows a node. Its `lifetime` is in real seconds and it has a `maxPoints` limit. Test it at high simulation speed. If the trail looks jagged, keep your own list of positions and draw it with `PolylineGeometry`.
 
@@ -431,6 +442,8 @@ All tests in `test/sim/` run without a GPU.
 | 6 | Textures, labels, performance | Finish |
 
 Do milestone 0 first. Flutter GPU is the main risk.
+
+Milestone 2 check: put a planet at physics (1, 0, 0) and another at physics (0, 1, 0), with the camera above. They must be a quarter turn apart, counterclockwise. If not, the mapping is mirrored.
 
 ## 14. Risks
 

@@ -30,9 +30,13 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  # Exact version: 0.25.0 flips the world from left- to right-handed.
-  # See architecture.md section 3.
-  flutter_scene: 0.24.6
+  # Exact version, no caret: minor releases can flip the world handedness
+  # (0.25.0 did). See architecture.md section 3.
+  flutter_scene: 0.25.1
+  # Play state and speed are Riverpod state; the frame loop reads them with
+  # ref.read so advancing time never rebuilds the scene (architecture.md
+  # sections 4 and 10.2).
+  flutter_riverpod: ^3.5.0
   vector_math: ^2.1.4
   material_ui: ^1.1.0
 
@@ -62,6 +66,11 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # Body models, looked up as assets/glb/<Body.id>.glb by
+  # render/body_node.dart (architecture.md section 10.1).
+  assets:
+    - assets/glb/
 
   # To add assets to your application, add an assets section, like this:
   # assets:
