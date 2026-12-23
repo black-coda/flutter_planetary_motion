@@ -93,10 +93,7 @@ final class OrbitalElements {
   /// [epochJd] (architecture.md section 8).
   ///
   ///
-  ///
-  ///
-  ///
-  ///
+
   BodyState stateAt(double jd) {
     final meanAnomaly = wrapToPi(
       meanAnomalyAtEpochRad + meanMotion * (jd - epochJd),
@@ -160,8 +157,8 @@ final class OrbitalElements {
   /// Requires a bound orbit. A parabolic or hyperbolic state has no
   /// semi-major axis to report, and a purely radial state has no orbital
   /// plane, so both are programming errors here.
-  /// 
-  /// 
+  ///
+  ///
   /// Given the position and velocity of an object at a particular time, what are its orbital elements?
   static OrbitalElements fromState(
     BodyState state, {

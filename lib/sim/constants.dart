@@ -7,7 +7,6 @@
 /// measures GM far more precisely than it measures either alone.
 library;
 
-
 // Gravitational acceleration comes directly from Newton's law of universal gravitation combined with Newton's second law of motion.
 
 /// Metres in one astronomical unit (IAU 2012 definition).
@@ -29,7 +28,9 @@ const double julianDateJ2000 = 2451545.0;
 ///
 /// `mu_au = GM_km3s2 * 86400^2 / 149597870.7^3`
 double gravitationalParameterToAu(double gmKm3s2) =>
-    gmKm3s2 * secondsPerDay * secondsPerDay /
+    gmKm3s2 *
+    secondsPerDay *
+    secondsPerDay /
     (kilometresPerAu * kilometresPerAu * kilometresPerAu);
 
 // JPL solar system gravitational parameters, GM in km^3/s^2, from
@@ -47,6 +48,8 @@ const double gmJupiter = 126712764.100000;
 const double gmSaturn = 37940584.841800;
 const double gmUranus = 5794556.400000;
 const double gmNeptune = 6836527.100580;
+const double gmEarth = 398600.435507;
+
 
 // Gravity parameters in AU^3/day^2, the unit the simulation integrates in.
 
@@ -59,3 +62,4 @@ final double muJupiter = gravitationalParameterToAu(gmJupiter);
 final double muSaturn = gravitationalParameterToAu(gmSaturn);
 final double muUranus = gravitationalParameterToAu(gmUranus);
 final double muNeptune = gravitationalParameterToAu(gmNeptune);
+final double muEarth = gravitationalParameterToAu(gmEarth);
